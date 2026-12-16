@@ -726,7 +726,7 @@ O pagamento do chamado *#${String(chamado.id).substring(0, 8)}* foi confirmado! 
 async function processarAtualizacaoChamado(req, res) {
   try {
     const { id } = req.params;
-    const { status, valor, titulo, descricao } = req.body;
+    const { status, valor, titulo, descricao, parecer_tecnico, evidencia_foto } = req.body;
     
     const tipoUsuario = String(req.usuario?.tipo || '').toUpperCase();
     const empresaId = req.usuario.empresa_id || 'a0000000-0000-0000-0000-000000000001';
@@ -752,8 +752,8 @@ async function processarAtualizacaoChamado(req, res) {
         return res.status(400).json({ error: 'Este chamado já está em atendimento ou concluído e não pode ser editado.' });
       }
 
-      if (status !== undefined || valor !== undefined) {
-        return res.status(403).json({ error: 'Clientes não podem alterar o status ou valor do chamado.' });
+      if (status !== undefined || valor !== undefined || parecer_tecnico !== undefined || evidencia_foto !== undefined) {
+        return res.status(403).json({ error: 'Clientes não podem alterar status, valor, parecer técnico ou evidência do técnico.' });
       }
     }
 
@@ -761,7 +761,11 @@ async function processarAtualizacaoChamado(req, res) {
       return res.status(400).json({ error: 'Este chamado já está concluído e não pode ser editado.' });
     }
 
-    try { await db.query('ALTER TABLE chamados ADD COLUMN IF NOT EXISTS valor NUMERIC(10,2) DEFAULT 0.00;'); } catch (e) {}
+    try {
+      await db.query('ALTER TABLE chamados ADD COLUMN IF NOT EXISTS valor NUMERIC(10,2) DEFAULT 0.00;');
+      await db.query('ALTER TABLE chamados ADD COLUMN IF NOT EXISTS parecer_tecnico TEXT;');
+      await db.query('ALTER TABLE chamados ADD COLUMN IF NOT EXISTS evidencia_foto TEXT;');
+    } catch (e) {}
 
     let campos = [];
     let params = [];
@@ -778,6 +782,11 @@ async function processarAtualizacaoChamado(req, res) {
       if (valor !== undefined) { campos.push(`valor = $${idx++}`); params.push(valor); }
       if (titulo !== undefined) { campos.push(`titulo = $${idx++}`); params.push(titulo); }
       if (descricao !== undefined) { campos.push(`descricao = $${idx++}`); params.push(descricao); }
+      if (parecer_tecnico !== undefined) { campos.push(`parecer_tecnico = $${idx++}`); params.push(parecer_tecnico); }
+      if (evidencia_foto !== undefined && evidencia_foto !== null) {
+        campos.push(`evidencia_foto = $${idx++}`);
+        params.push(evidencia_foto);
+      }
     }
 
     params.push(id);
