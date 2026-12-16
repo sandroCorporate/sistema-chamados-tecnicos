@@ -764,7 +764,13 @@
             }
 
             const statusAtualUpper = String(c.status || '').toUpperCase();
-            if (isCliente && (statusAtualUpper === 'ABERTO' || statusAtualUpper === 'AGUARDANDO PAGAMENTO' || statusAtualUpper === 'AGUARDANDO_PAGAMENTO')) {
+            const podeEditarConteudo =
+              statusAtualUpper === 'ABERTO' ||
+              (isCliente &&
+                (statusAtualUpper === 'AGUARDANDO PAGAMENTO' ||
+                  statusAtualUpper === 'AGUARDANDO_PAGAMENTO'));
+
+            if (podeEditarConteudo) {
               htmlContent += '<div style="margin-top: 10px; border-top: 1px solid #334155; padding-top: 8px; display: flex; gap: 5px;">';
               htmlContent += '<button type="button" class="btn-toggle-edicao" data-id="' + c.id + '" style="background-color: #f59e0b; width: auto; padding: 6px 14px; font-size: 12px; color: #0f172a; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Editar</button>';
               htmlContent += '</div>';
