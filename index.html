@@ -900,16 +900,26 @@
         }
       };
 
-      window.salvarDadosTecnico = async function(id, btn) {
+        window.salvarDadosTecnico = async function(id, btn) {
         const status = document.getElementById('select-status-' + id).value;
         const valor = document.getElementById('input-val-' + id).value;
+        const payload = { status, valor: parseFloat(valor) };
+
+        const formEdit = document.getElementById('form-edit-' + id);
+        const inputTitulo = document.getElementById('input-edit-titulo-' + id);
+        const inputDesc = document.getElementById('input-edit-desc-' + id);
+
+        if (formEdit && !formEdit.classList.contains('hidden') && inputTitulo && inputDesc) {
+          payload.titulo = inputTitulo.value;
+          payload.descricao = inputDesc.value;
+        }
 
         try {
           btn.disabled = true;
           const res = await fetch('/api/chamados/' + id, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-            body: JSON.stringify({ status, valor: parseFloat(valor) })
+            body: JSON.stringify(payload)
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || 'Erro ao atualizar.');
